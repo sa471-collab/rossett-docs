@@ -1,12 +1,12 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
+  "theme": "maple",
   "name": "Rossett",
   "description": "UK address and geographic data APIs",
   "colors": {
-    "primary": "#1F4E79",
-    "light": "#4E8DC4",
-    "dark": "#153A5B"
+    "primary": "#B3452B",
+    "light": "#D9744F",
+    "dark": "#7C2C1B"
   },
   "favicon": "/favicon.svg",
   "logo": {
