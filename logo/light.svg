@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 28" width="132" height="28" role="img" aria-label="Rossett">
+  <rect x="0" y="4" width="20" height="20" rx="5" fill="#1F4E79"/>
+  <path d="M6 19V9h5a3 3 0 0 1 0 6H8.5l3 4" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="28" y="20" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#1F4E79">Rossett</text>
+</svg>

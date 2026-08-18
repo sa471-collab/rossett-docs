@@ -1,0 +1,46 @@
+---
+title: "Authentication"
+description: "How to authenticate requests to the Rossett API."
+---
+
+Every request needs an API key. Keys are issued in the
+[dashboard](https://dashboard.rossett.co.uk) and come in two flavours: a test key prefixed
+`rsk_test_` that reads from a fixed sample dataset, and a live key prefixed `rsk_live_` that
+reads production data and counts against your quota.
+
+## Sending the key
+
+Pass the key as a bearer token on the `Authorization` header. There is no other supported
+method, so keys in query strings are rejected.
+
+<CodeGroup>
+
+```bash cURL
+curl https://api.rossett.co.uk/v1/addresses/lookup?postcode=EC2A%204NE \
+  -H "Authorization: Bearer rsk_live_9f4c2b7e1a"
+```
+
+```python Python
+import os, requests
+
+requests.get(
+    "https://api.rossett.co.uk/v1/addresses/lookup",
+    params={"postcode": "EC2A 4NE"},
+    headers={"Authorization": f"Bearer {os.environ['ROSSETT_API_KEY']}"},
+)
+```
+
+</CodeGroup>
+
+<Warning>
+  Keys are shown once at creation and never again. Rotate a leaked key from the dashboard
+  straight away, the old one stops working the moment the new one is issued.
+</Warning>
+
+## What comes back when it fails
+
+| Status | Code | What went wrong |
+| --- | --- | --- |
+| 401 | `unauthorized` | Key missing, malformed, or revoked. |
+| 403 | `plan_required` | The key is valid but your plan does not include this endpoint. |
+| 429 | `rate_limited` | You are over 120 requests a minute. Wait for `Retry-After`. |

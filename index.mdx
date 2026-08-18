@@ -1,0 +1,44 @@
+---
+title: "Rossett docs"
+description: "Address and geographic data for UK applications, over one HTTP API."
+---
+
+Rossett gives you clean UK address and geographic data behind a single REST API. Look up a
+delivery address, validate one a customer typed in, or find out which local authority a point
+sits inside.
+
+Everything runs over HTTPS against `https://api.rossett.co.uk`, returns JSON, and is versioned
+in the path.
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/guides/authentication">
+    Get a key and make your first authorised call.
+  </Card>
+  <Card title="Address lookup" icon="location-dot" href="/api-reference/addresses/lookup">
+    Search for UK addresses by postcode or free text.
+  </Card>
+</CardGroup>
+
+## Your first call
+
+<CodeGroup>
+
+```bash cURL
+curl https://api.rossett.co.uk/v1/addresses/lookup?postcode=SW1A%201AA \
+  -H "Authorization: Bearer $ROSSETT_API_KEY"
+```
+
+```javascript Node
+const res = await fetch(
+  "https://api.rossett.co.uk/v1/addresses/lookup?postcode=SW1A%201AA",
+  { headers: { Authorization: `Bearer ${process.env.ROSSETT_API_KEY}` } }
+);
+const data = await res.json();
+```
+
+</CodeGroup>
+
+## Rate limits
+
+Every key is capped at 120 requests a minute on the standard plan. Go over it and you get a
+`429` back with a `Retry-After` header telling you how long to wait.
