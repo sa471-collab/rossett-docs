@@ -1,0 +1,110 @@
+---
+title: "Look up boundaries"
+api: "GET https://api.rossett.co.uk/v1/boundaries/lookup"
+description: "Find every administrative area containing a point."
+---
+
+Returns every boundary that contains a point. Both `lat` and `lon` are required. Boundaries come back without geometry — [retrieve a boundary](/api-reference/boundaries/retrieve) with `include=geometry` to get an outline.
+
+## Query parameters
+
+<ParamField query="lat" type="number">
+  Latitude of the point.
+</ParamField>
+
+<ParamField query="lon" type="number">
+  Longitude of the point.
+</ParamField>
+
+<ParamField query="type" type="string">
+  Narrows the answer to a single kind of area. One of `council`, `ward`, `constituency`, `region`.
+</ParamField>
+
+## Response
+
+<ResponseField name="data" type="Boundary[]">
+  Every boundary containing the point, without geometry.
+
+  <Expandable title="Boundary">
+    <ResponseField name="id" type="string">
+      Stable identifier, for example `bdy_e21f7a`.
+    </ResponseField>
+
+    <ResponseField name="name" type="string">
+      The area name, for example `Hackney`.
+    </ResponseField>
+
+    <ResponseField name="type" type="string">
+      One of `council`, `ward`, `constituency`, `region`.
+    </ResponseField>
+
+    <ResponseField name="code" type="string">
+      Office for National Statistics code, for example `E09000012`.
+    </ResponseField>
+
+    <ResponseField name="country" type="string">
+      One of `england`, `scotland`, `wales`, `northern_ireland`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="total" type="integer">
+  How many boundaries contain the point.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://api.rossett.co.uk/v1/boundaries/lookup?lat=51.5265&lon=-0.0825" \
+  -H "Authorization: Bearer $ROSSETT_API_KEY"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "id": "bdy_e21f7a",
+      "name": "Hackney",
+      "type": "council",
+      "code": "E09000012",
+      "country": "england"
+    },
+    {
+      "id": "bdy_1c88d2",
+      "name": "Hoxton East & Shoreditch",
+      "type": "ward",
+      "code": "E05009376",
+      "country": "england"
+    },
+    {
+      "id": "bdy_77b40e",
+      "name": "Hackney South and Shoreditch",
+      "type": "constituency",
+      "code": "E14000722",
+      "country": "england"
+    },
+    {
+      "id": "bdy_a90c3d",
+      "name": "London",
+      "type": "region",
+      "code": "E12000007",
+      "country": "england"
+    }
+  ],
+  "total": 4
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `invalid_request` | `lat` or `lon` is missing or not a number. |
+| 401 | `unauthorized` | See [Authentication](/guides/authentication). |
+| 429 | `rate_limited` | Over the per-minute cap. |

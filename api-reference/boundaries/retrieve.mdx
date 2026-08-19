@@ -1,0 +1,89 @@
+---
+title: "Retrieve a boundary"
+api: "GET https://api.rossett.co.uk/v1/boundaries/{id}"
+description: "Fetch one boundary by its identifier, with its outline on request."
+---
+
+Returns one boundary by its identifier. The boundary comes back on its own rather than wrapped in `data`, and its geometry is left off unless you ask for it with `include=geometry`.
+
+## Path parameters
+
+<ParamField path="id" type="string">
+  Boundary identifier, for example `bdy_e21f7a`.
+</ParamField>
+
+## Query parameters
+
+<ParamField query="include" type="string">
+  Pass `geometry` to get the outline with the boundary. Leave it off and the geometry is omitted.
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="string">
+  Stable identifier, for example `bdy_e21f7a`.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The area name, for example `Hackney`.
+</ResponseField>
+
+<ResponseField name="type" type="string">
+  One of `council`, `ward`, `constituency`, `region`.
+</ResponseField>
+
+<ResponseField name="code" type="string">
+  Office for National Statistics code, for example `E09000012`.
+</ResponseField>
+
+<ResponseField name="country" type="string">
+  One of `england`, `scotland`, `wales`, `northern_ireland`.
+</ResponseField>
+
+<ResponseField name="geometry" type="object">
+  GeoJSON polygon of the outline. Only present when the request sent `include=geometry`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://api.rossett.co.uk/v1/boundaries/bdy_e21f7a?include=geometry" \
+  -H "Authorization: Bearer $ROSSETT_API_KEY"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": "bdy_e21f7a",
+  "name": "Hackney",
+  "type": "council",
+  "code": "E09000012",
+  "country": "england",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [-0.0977, 51.5203],
+        [-0.0562, 51.5277],
+        [-0.0605, 51.5643],
+        [-0.1059, 51.5757],
+        [-0.0977, 51.5203]
+      ]
+    ]
+  }
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `invalid_request` | `include` is set to anything other than `geometry`. |
+| 401 | `unauthorized` | See [Authentication](/guides/authentication). |
+| 404 | `not_found` | No boundary with that identifier. |
+| 429 | `rate_limited` | Over the per-minute cap. |

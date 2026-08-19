@@ -1,0 +1,96 @@
+---
+title: "Search boundaries"
+api: "GET https://api.rossett.co.uk/v1/boundaries/search"
+description: "Find administrative areas by name."
+---
+
+Returns boundaries whose name matches a free-text query. `query` is required. Results come back without geometry, in the same shape as [boundary lookup](/api-reference/boundaries/lookup).
+
+## Query parameters
+
+<ParamField query="query" type="string">
+  Text to match against area names.
+</ParamField>
+
+<ParamField query="type" type="string">
+  Narrows the results to a single kind of area. One of `council`, `ward`, `constituency`, `region`.
+</ParamField>
+
+<ParamField query="limit" default="20" type="integer">
+  How many boundaries to return, between 1 and 100.
+</ParamField>
+
+## Response
+
+<ResponseField name="data" type="Boundary[]">
+  The matching boundaries, without geometry.
+
+  <Expandable title="Boundary">
+    <ResponseField name="id" type="string">
+      Stable identifier, for example `bdy_e21f7a`.
+    </ResponseField>
+
+    <ResponseField name="name" type="string">
+      The area name, for example `Hackney`.
+    </ResponseField>
+
+    <ResponseField name="type" type="string">
+      One of `council`, `ward`, `constituency`, `region`.
+    </ResponseField>
+
+    <ResponseField name="code" type="string">
+      Office for National Statistics code, for example `E09000012`.
+    </ResponseField>
+
+    <ResponseField name="country" type="string">
+      One of `england`, `scotland`, `wales`, `northern_ireland`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="total" type="integer">
+  How many boundaries matched, which can be larger than `limit`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://api.rossett.co.uk/v1/boundaries/search?query=hackney&limit=2" \
+  -H "Authorization: Bearer $ROSSETT_API_KEY"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "id": "bdy_e21f7a",
+      "name": "Hackney",
+      "type": "council",
+      "code": "E09000012",
+      "country": "england"
+    },
+    {
+      "id": "bdy_c4d811",
+      "name": "Hackney North and Stoke Newington",
+      "type": "constituency",
+      "code": "E14000721",
+      "country": "england"
+    }
+  ],
+  "total": 3
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `invalid_request` | `query` was not sent, or `limit` is out of range. |
+| 401 | `unauthorized` | See [Authentication](/guides/authentication). |
+| 429 | `rate_limited` | Over the per-minute cap. |
