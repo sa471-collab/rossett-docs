@@ -1,0 +1,52 @@
+---
+title: "Changelog"
+description: "What shipped in the Rossett API, newest first."
+---
+
+<Update label="18 August 2026" description="Boundaries API">
+
+Boundaries are live. You can now ask which administrative areas a point falls inside, pull a
+single area back with its outline, and search for areas by name. Everything sits under
+`/v1/boundaries` and authenticates the same way the rest of the API does.
+
+**What a boundary looks like**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | string | Stable identifier, for example `bdy_e21f7a`. |
+| `name` | string | The area name, for example `Hackney`. |
+| `type` | string | One of `council`, `ward`, `constituency`, `region`. |
+| `code` | string | Office for National Statistics code, for example `E09000012`. |
+| `country` | string | One of `england`, `scotland`, `wales`, `northern_ireland`. |
+| `geometry` | object | GeoJSON polygon of the outline. Only comes back on retrieve, and only when you ask for it. |
+
+**`GET /v1/boundaries/lookup`**
+
+Every boundary containing a point. `lat` (number) and `lon` (number) are both required, and
+`type` (string) narrows the answer to a single kind of area. Comes back as `data`, an array of
+boundaries with no geometry on them, plus `total`.
+
+**`GET /v1/boundaries/{id}`**
+
+One boundary by its identifier. Pass `include=geometry` (string) to get the outline with it,
+otherwise the geometry is left off. Returns the boundary on its own rather than wrapped in
+`data`. An identifier we do not hold comes back `404` with code `not_found`.
+
+**`GET /v1/boundaries/search`**
+
+Boundaries whose name matches. `query` (string) is required, `type` (string) narrows by kind,
+and `limit` (integer, default 20) takes anything from 1 to 100. Same `data` and `total` shape as
+lookup.
+
+Bad or missing parameters give you `400` with code `invalid_request`, a key problem gives `401`
+with `unauthorized`, and going over the per-minute cap gives `429` with `rate_limited`, same as
+everywhere else.
+
+</Update>
+
+<Update label="24 July 2026" description="Address lookup">
+
+Address lookup responses now carry `udprn`, the Royal Mail delivery point reference, on every
+address. The `limit` ceiling went up from 50 to 100 at the same time.
+
+</Update>

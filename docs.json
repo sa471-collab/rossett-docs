@@ -24,6 +24,12 @@
               "index",
               "guides/authentication"
             ]
+          },
+          {
+            "group": "Releases",
+            "pages": [
+              "changelog"
+            ]
           }
         ]
       },
