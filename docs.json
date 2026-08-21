@@ -39,12 +39,17 @@
           {
             "group": "Addresses",
             "pages": [
-              "api-reference/addresses/lookup",
+              "api-reference/addresses/lookup"
+            ]
+          },
+          {
+            "group": "Routing",
+            "pages": [
               "api-reference/routing/overview",
+              "guides/routing-quickstart",
               "api-reference/routing/directions",
               "api-reference/routing/matrix",
-              "api-reference/routing/isochrone",
-              "guides/routing-quickstart"
+              "api-reference/routing/isochrone"
             ]
           }
         ]
