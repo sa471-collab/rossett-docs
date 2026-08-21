@@ -41,6 +41,10 @@
             "pages": [
               "api-reference/addresses/lookup"
             ]
+          },
+          {
+            "group": "Boundaries",
+            "pages": []
           }
         ]
       }
