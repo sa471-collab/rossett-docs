@@ -1,0 +1,76 @@
+---
+title: "Reachable area"
+api: "GET https://api.rossett.co.uk/v1/routing/isochrone"
+description: "The polygon someone can reach from a point inside a time budget."
+---
+
+Returns the area reachable from a starting point within a number of minutes, as GeoJSON. Useful
+for catchment maps, delivery zones and coverage checks.
+
+## Query parameters
+
+<ParamField query="lon" type="number" required>
+  Longitude of the starting point.
+</ParamField>
+
+<ParamField query="lat" type="number" required>
+  Latitude of the starting point.
+</ParamField>
+
+<ParamField query="minutes" type="integer" default="15">
+  Time budget, between 5 and 60.
+</ParamField>
+
+<ParamField query="profile" type="string" default="driving">
+  One of `driving`, `walking` or `cycling`.
+</ParamField>
+
+## Response
+
+<ResponseField name="type" type="string">
+  Always `Feature`.
+</ResponseField>
+
+<ResponseField name="geometry" type="Polygon">
+  GeoJSON polygon of the reachable area, in WGS84.
+</ResponseField>
+
+<ResponseField name="properties" type="object">
+  Carries `minutes`, `profile` and `area_km2` back so the response stands on its own.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://api.rossett.co.uk/v1/routing/isochrone?lon=-0.0879&lat=51.5236&minutes=20" \
+  -H "Authorization: Bearer $ROSSETT_API_KEY"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "type": "Feature",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [[[-0.1512, 51.5601], [-0.0201, 51.5588], [-0.0244, 51.4903]]]
+  },
+  "properties": {
+    "minutes": 20,
+    "profile": "driving",
+    "area_km2": 41.7
+  }
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `invalid_request` | `minutes` outside 5 to 60, or a point outside the UK. |
+| 401 | `unauthorized` | See [Authentication](/guides/authentication). |
+| 429 | `rate_limited` | Over the per-minute cap. |

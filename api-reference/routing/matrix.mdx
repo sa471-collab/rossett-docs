@@ -1,0 +1,64 @@
+---
+title: "Travel time matrix"
+api: "POST https://api.rossett.co.uk/v1/routing/matrix"
+description: "Travel times and distances between every origin and every destination."
+---
+
+Returns a grid of journeys. Send 5 origins and 4 destinations and you get 20 cells back, each
+with its own distance and duration. Nothing is routed in detail, so this is much faster than
+calling directions once per pair.
+
+## Body parameters
+
+<ParamField body="origins" type="number[][]" required>
+  Up to 25 `[longitude, latitude]` pairs to travel from.
+</ParamField>
+
+<ParamField body="destinations" type="number[][]" required>
+  Up to 25 pairs to travel to. Leave it out to route every origin against every other origin.
+</ParamField>
+
+<ParamField body="profile" type="string" default="driving">
+  One of `driving`, `walking` or `cycling`.
+</ParamField>
+
+## Response
+
+<ResponseField name="durations" type="integer[][]">
+  Seconds, one row per origin and one column per destination. Unreachable cells come back
+  as `null` rather than being dropped.
+</ResponseField>
+
+<ResponseField name="distances" type="integer[][]">
+  Metres, same shape as `durations`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.rossett.co.uk/v1/routing/matrix \
+  -H "Authorization: Bearer $ROSSETT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"origins": [[-0.0879, 51.5236]], "destinations": [[-0.1276, 51.5074], [-0.1195, 51.5033]]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "durations": [[963, 1104]],
+  "distances": [[4120, 4890]]
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `invalid_request` | More than 25 origins or destinations, or a pair outside the UK. |
+| 401 | `unauthorized` | See [Authentication](/guides/authentication). |
+| 429 | `rate_limited` | Over the per-minute cap. A matrix costs one request per origin. |

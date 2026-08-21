@@ -1,0 +1,83 @@
+---
+title: "Get directions"
+api: "POST https://api.rossett.co.uk/v1/routing/directions"
+description: "Route between two or more points and get distance, duration and geometry back."
+---
+
+Returns the fastest route through the points you send, in the order you send them. Two points
+gives a straight journey, more than two treats the middle ones as waypoints rather than
+reordering them.
+
+## Body parameters
+
+<ParamField body="coordinates" type="number[][]" required>
+  Between 2 and 25 `[longitude, latitude]` pairs, visited in order.
+</ParamField>
+
+<ParamField body="profile" type="string" default="driving">
+  One of `driving`, `walking` or `cycling`.
+</ParamField>
+
+<ParamField body="geometry" type="boolean" default="false">
+  Include the route line in the response. Adds noticeably to the payload on long routes.
+</ParamField>
+
+## Response
+
+<ResponseField name="route" type="Route">
+  The journey Rossett picked.
+
+  <Expandable title="Route">
+    <ResponseField name="distance" type="integer">
+      Total distance in metres.
+    </ResponseField>
+    <ResponseField name="duration" type="integer">
+      Total travel time in seconds, in free-flowing traffic.
+    </ResponseField>
+    <ResponseField name="legs" type="Leg[]">
+      One leg per pair of consecutive points, each with its own `distance` and `duration`.
+    </ResponseField>
+    <ResponseField name="geometry" type="string">
+      Encoded polyline, only present when `geometry` was true.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.rossett.co.uk/v1/routing/directions \
+  -H "Authorization: Bearer $ROSSETT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"coordinates": [[-0.0879, 51.5236], [-0.1276, 51.5074]]}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "route": {
+    "distance": 4120,
+    "duration": 963,
+    "legs": [
+      {
+        "distance": 4120,
+        "duration": 963
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `invalid_request` | Fewer than 2 or more than 25 coordinates, or a pair outside the UK. |
+| 401 | `unauthorized` | See [Authentication](/guides/authentication). |
+| 422 | `no_route` | No road connects the points on this profile. |
+| 429 | `rate_limited` | Over the per-minute cap. |

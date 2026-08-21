@@ -1,0 +1,39 @@
+---
+title: "Routing"
+description: "Travel times, journeys and reachable areas across the UK road network."
+---
+
+Routing turns Rossett coordinates into journeys. Ask for a single route between two points, a
+grid of travel times between many points, or the area someone can reach inside a time budget.
+
+Every routing endpoint works in metres and seconds, drives the same UK road network, and takes
+coordinates as `[longitude, latitude]` pairs. Addresses are not accepted directly, so resolve
+them through [address lookup](/api-reference/addresses/lookup) first.
+
+<CardGroup cols={2}>
+  <Card title="Directions" icon="route" href="/api-reference/routing/directions">
+    A route between two or more points, with distance and duration.
+  </Card>
+  <Card title="Matrix" icon="table-cells" href="/api-reference/routing/matrix">
+    Travel times between every origin and every destination.
+  </Card>
+  <Card title="Isochrone" icon="draw-polygon" href="/api-reference/routing/isochrone">
+    The polygon reachable within a given number of minutes.
+  </Card>
+</CardGroup>
+
+## Profiles
+
+Every endpoint takes a `profile`, which decides the network and the speeds used.
+
+| Profile | Network | Notes |
+| --- | --- | --- |
+| `driving` | Roads open to cars | Default. Honours one-way streets and turn restrictions. |
+| `walking` | Roads plus footpaths | Ignores one-way restrictions. |
+| `cycling` | Roads plus cycleways | Avoids motorways and trunk roads. |
+
+## Plan and limits
+
+Routing is on the standard plan and shares the 120 requests a minute cap with the rest of the
+API. Matrix requests are the expensive ones, so a single matrix call counts as one request per
+origin rather than one request overall.

@@ -1,0 +1,48 @@
+---
+title: "Routing quickstart"
+description: "Go from two postcodes to a drive time in three calls."
+---
+
+Routing works on coordinates, not addresses, so a real journey starts with two address lookups
+and ends with one routing call. This walks through it end to end.
+
+## 1. Resolve both ends
+
+Look up each postcode and keep the coordinates off the first match.
+
+```bash cURL
+curl "https://api.rossett.co.uk/v1/addresses/lookup?postcode=EC2A4NE&limit=1" \
+  -H "Authorization: Bearer $ROSSETT_API_KEY"
+```
+
+## 2. Ask for the route
+
+Send both points to directions, origin first.
+
+```bash cURL
+curl -X POST https://api.rossett.co.uk/v1/routing/directions \
+  -H "Authorization: Bearer $ROSSETT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"coordinates": [[-0.0879, 51.5236], [-0.1276, 51.5074]], "profile": "driving"}'
+```
+
+`duration` comes back in seconds, so divide by 60 for the drive time you show a customer.
+
+<Note>
+  Durations assume free-flowing traffic. Rossett does not model congestion, so a city centre
+  journey at 5pm will take longer than the number you get here.
+</Note>
+
+## 3. Widen it out
+
+Once one journey works, the same coordinates go straight into
+[matrix](/api-reference/routing/matrix) for a whole grid of times, or
+[isochrone](/api-reference/routing/isochrone) for everything reachable inside 20 minutes.
+
+## What usually goes wrong
+
+| Symptom | Cause |
+| --- | --- |
+| `422 no_route` | The profile has no path, usually a walking route across water. |
+| Coordinates land in the sea | The pair is the wrong way round. Longitude comes first. |
+| `400 invalid_request` | A point outside the UK, or more than 25 coordinates on one call. |
