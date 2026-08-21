@@ -1,0 +1,89 @@
+---
+title: "Retrieve a boundary"
+api: "GET https://api.rossett.co.uk/v1/boundaries/{id}"
+description: "Retrieve an administrative boundary by its Rossett identifier."
+---
+
+Returns one boundary by its stable Rossett identifier. Geometry is omitted by default; pass `include=geometry` when you need the GeoJSON outline.
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  Stable boundary identifier, for example `bdy_e21f7a`.
+</ParamField>
+
+## Query parameters
+
+<ParamField query="include" type="string">
+  Set to `geometry` to include the boundary outline as a GeoJSON polygon.
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="string">
+  Stable Rossett identifier.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Name of the administrative area.
+</ResponseField>
+
+<ResponseField name="type" type="string">
+  One of `council`, `ward`, `constituency`, or `region`.
+</ResponseField>
+
+<ResponseField name="code" type="string">
+  Office for National Statistics code for the area.
+</ResponseField>
+
+<ResponseField name="country" type="string">
+  One of `england`, `scotland`, `wales`, or `northern_ireland`.
+</ResponseField>
+
+<ResponseField name="geometry" type="object" optional>
+  GeoJSON polygon containing the boundary outline. Only returned when `include=geometry`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://api.rossett.co.uk/v1/boundaries/bdy_e21f7a?include=geometry" \
+  -H "Authorization: Bearer $ROSSETT_API_KEY"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": "bdy_e21f7a",
+  "name": "Hackney",
+  "type": "council",
+  "code": "E09000012",
+  "country": "england",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [-0.097, 51.573],
+        [-0.018, 51.573],
+        [-0.018, 51.520],
+        [-0.097, 51.520],
+        [-0.097, 51.573]
+      ]
+    ]
+  }
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `invalid_request` | `include` has an unsupported value. |
+| 401 | `unauthorized` | See [Authentication](/guides/authentication). |
+| 404 | `not_found` | Rossett does not hold a boundary with that identifier. |
+| 429 | `rate_limited` | Over the per-minute cap. |

@@ -44,7 +44,11 @@
           },
           {
             "group": "Boundaries",
-            "pages": []
+            "pages": [
+              "api-reference/boundaries/lookup",
+              "api-reference/boundaries/retrieve",
+              "api-reference/boundaries/search"
+            ]
           }
         ]
       }

@@ -1,0 +1,89 @@
+---
+title: "Look up boundaries for a point"
+api: "GET https://api.rossett.co.uk/v1/boundaries/lookup"
+description: "Find the administrative boundaries that contain a geographic point."
+---
+
+Returns every boundary that contains a latitude and longitude. Use `type` to limit the response to one kind of administrative area. Boundary geometry is not included in lookup responses.
+
+## Query parameters
+
+<ParamField query="lat" type="number" required>
+  Latitude of the point in decimal degrees.
+</ParamField>
+
+<ParamField query="lon" type="number" required>
+  Longitude of the point in decimal degrees.
+</ParamField>
+
+<ParamField query="type" type="string">
+  Limit results to one boundary type: `council`, `ward`, `constituency`, or `region`.
+</ParamField>
+
+## Response
+
+<ResponseField name="data" type="Boundary[]">
+  Every boundary that contains the point.
+
+  <Expandable title="Boundary">
+    <ResponseField name="id" type="string">
+      Stable Rossett identifier, for example `bdy_e21f7a`.
+    </ResponseField>
+
+    <ResponseField name="name" type="string">
+      Name of the administrative area.
+    </ResponseField>
+
+    <ResponseField name="type" type="string">
+      One of `council`, `ward`, `constituency`, or `region`.
+    </ResponseField>
+
+    <ResponseField name="code" type="string">
+      Office for National Statistics code for the area.
+    </ResponseField>
+
+    <ResponseField name="country" type="string">
+      One of `england`, `scotland`, `wales`, or `northern_ireland`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="total" type="integer">
+  How many boundaries contain the point.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl "https://api.rossett.co.uk/v1/boundaries/lookup?lat=51.545&lon=-0.055&type=council" \
+  -H "Authorization: Bearer $ROSSETT_API_KEY"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": [
+    {
+      "id": "bdy_e21f7a",
+      "name": "Hackney",
+      "type": "council",
+      "code": "E09000012",
+      "country": "england"
+    }
+  ],
+  "total": 1
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `invalid_request` | `lat` or `lon` is missing or invalid, or `type` is not supported. |
+| 401 | `unauthorized` | See [Authentication](/guides/authentication). |
+| 429 | `rate_limited` | Over the per-minute cap. |
