@@ -22,7 +22,8 @@
             "group": "Get started",
             "pages": [
               "index",
-              "guides/authentication"
+              "guides/authentication",
+              "guides/routing-quickstart"
             ]
           },
           {
@@ -39,12 +40,16 @@
           {
             "group": "Addresses",
             "pages": [
-              "api-reference/addresses/lookup",
+              "api-reference/addresses/lookup"
+            ]
+          },
+          {
+            "group": "Routing",
+            "pages": [
               "api-reference/routing/overview",
               "api-reference/routing/directions",
               "api-reference/routing/matrix",
-              "api-reference/routing/isochrone",
-              "guides/routing-quickstart"
+              "api-reference/routing/isochrone"
             ]
           }
         ]
